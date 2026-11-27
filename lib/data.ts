@@ -77,7 +77,8 @@ export type DiagramKey =
   | 'recruitradar'
   | 'footballdetect'
   | 'footballmetrics'
-  | 'footballtracker';
+  | 'footballtracker'
+  | 'researchassistant';
 
 export interface ProjectStep {
   title: string;
@@ -352,6 +353,52 @@ export const projects: Project[] = [
       'The detector is the bottleneck: moving from perfect boxes to my detector costs 15–21 HOTA points across the seven trackers (19–25 with the first detector), e.g. BoT-SORT + GMC 84.2 to 63.6',
       'Appearance ReID was tested and rejected: it lowered HOTA by 1.3 on perfect boxes and 0.8 on real ones, and added ID switches (tested with the first detector, not re-run with v6)',
       'A centred temporal vote lifted team accuracy to 99.0% (98.5% without it) and cut label flips by 81%, 3,065 to 570; the earlier backward-only vote was no better than no vote, so it was replaced',
+    ],
+  },
+  {
+    slug: 'multi-agent-research-assistant',
+    index: '06',
+    name: 'Multi-Agent Research Assistant',
+    category: 'HUMAN-IN-THE-LOOP AGENTS',
+    tagline: 'LangGraph research agents with typed decisions and human approval',
+    description:
+      'A LangGraph research assistant: a planner splits a question, researchers search in parallel, Jev makes the typed judgement calls, and a person approves the report. Runs are checkpointed and survive a restart.',
+    summary:
+      'Ask a research question and a planner splits it into subtasks, parallel researchers search the web, and a draft report is written. Jev, TypeSafe’s typed decision model, scores each source, checks each answer, picks retry or escalate, and rates the draft. Before anything is delivered the run pauses for a person to approve, reject with feedback, or take over. Every step is checkpointed in SQLite, so a pause or a crash survives a process restart.',
+    diagram: 'researchassistant',
+    tech: ['Python 3.14', 'LangGraph', 'Jev (TypeSafe)', 'Groq', 'Gemini', 'Tavily', 'FastAPI', 'Streamlit', 'SQLite', 'LangSmith', 'Docker', 'uv'],
+    metrics: ['286 offline tests', 'Jev decisions: median 0.50 s', 'Run survives a restart', 'Human approval gate'],
+    githubUrl: 'https://github.com/Kushagra077/multi-agent-research-assistant',
+    steps: [
+      {
+        title: 'Plan',
+        body: 'An LLM (Groq by default, Gemini optional) splits the question into 2 to 3 self-contained subtasks. Ids are made in code, not by the model. Code then dispatches one LangGraph Send per subtask, so the researchers run in parallel. I chose this over an LLM supervisor that calls workers as tools: the state stays visible and is easier to checkpoint, replay and interrupt.',
+      },
+      {
+        title: 'Research',
+        body: 'Each researcher sees only its own subtask. It searches the web with Tavily, reads a cleaned slice of each page, and answers from those pages only. Failures are typed results (found, no_results, failed) rather than exceptions, so one bad search cannot sink the other branches.',
+      },
+      {
+        title: 'Check (Jev)',
+        body: 'Pages under 300 characters are dropped by a plain rule. Jev scores each remaining source against the subtask on three levels and drops anything below 1.0, then answers yes or no on whether each answer really addresses its subtask. It is shown both the original question and the subtask, because a page can answer a subtask as worded and still be about the wrong subject.',
+      },
+      {
+        title: 'Retry or escalate',
+        body: 'For a subtask with no usable answer, Jev chooses retry_same, retry_different or escalate. Retry_different repeats the search with the domains of the rejected sources excluded. Code, not the model, decides when to stop: at two attempts the subtask escalates without asking Jev, so the loop ends whatever the model says.',
+      },
+      {
+        title: 'Write and ship check',
+        body: 'The model writes only the body of the report. Code appends the sources that passed the gate and a "could not be answered" list, so a link cannot be invented and a gap cannot be hidden. Jev then judges whether the draft is complete and coherent; a draft with an unanswered subtask is marked not ready without a call.',
+      },
+      {
+        title: 'Human review',
+        body: 'The run pauses at interrupt(). A person approves, rejects with feedback (the writer redrafts, then the run waits again), or replaces the report with their own text. Every graph step is saved to SQLite with durability set to sync, so a run waiting for review was approved after the API container restarted with nothing researched or written again. A FastAPI service starts runs and a Streamlit page shows each source with Jev’s score.',
+      },
+    ],
+    highlights: [
+      'Where the model fails, the default is chosen per decision: a source is kept, an answer is assumed to address its subtask and flagged, a weak subtask escalates to a person instead of spending quota on a blind retry, and a draft is marked not ready. A fallback flag separates a real answer from a default',
+      'Measured, not assumed: 42 Jev calls through the Docker stack had a median of 0.50 s (p95 0.60 s). On 35 saved pages Jev and an LLM judge each dropped all 7 off-topic ones; Jev wrongly dropped 1 of 28 on-topic pages. Small sample, one topic, so no general speed claim',
+      'Bugs kept in the notes: a vague subtask that dropped the word "guitar" let gym advice into a report. Jev answered the question it was shown, so the fix was upstream (the planner must name the subject, Jev sees the original question), not a different cutoff',
     ],
   },
 ];

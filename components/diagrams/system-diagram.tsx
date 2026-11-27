@@ -390,6 +390,73 @@ function FootballTracker({ reduce }: { reduce: boolean }) {
   );
 }
 
+function ResearchAssistant({ reduce }: { reduce: boolean }) {
+  const rowMid = 56;
+  const labels = ['Plan', 'Parallel researchers', 'Jev checks', 'Write + ship check', 'Human review'];
+  const activeIdx = 2;
+  const jevCx = rowX(2) + W / 2;
+  const researchCx = rowX(1) + W / 2;
+  return (
+    <motion.svg
+      viewBox="0 0 940 240"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Research assistant graph: Plan, Parallel researchers, Jev checks, Write and ship check, Human review, with a retry or escalate loop from Jev checks back to the researchers and a rejection loop from Human review back to the writer"
+      initial={reduce ? 'show' : 'hidden'}
+      whileInView="show"
+      viewport={{ once: true, margin: '-60px' }}
+      variants={{ show: { transition: { staggerChildren: 0.1 } } }}
+    >
+      <Defs />
+      {[0, 1, 2, 3].map((i) => (
+        <Arrow key={i} from={rowX(i) + W} to={rowX(i + 1)} y={rowMid} />
+      ))}
+      {/* retry loop: Jev checks -> Retry or escalate -> researchers */}
+      <motion.path
+        d={`M ${jevCx} ${rowMid + H / 2} V 150`}
+        fill="none"
+        stroke="hsl(var(--primary))"
+        strokeWidth={1.25}
+        markerEnd="url(#arrow-cobalt)"
+        variants={lineVariants}
+      />
+      <motion.path
+        d={`M ${rowX(2)} ${150 + H / 2} H ${researchCx} V ${rowMid + H / 2 + 2}`}
+        fill="none"
+        stroke="hsl(var(--muted-foreground))"
+        strokeWidth={1.25}
+        markerEnd="url(#arrow-grey)"
+        variants={lineVariants}
+        opacity={0.7}
+      />
+      {labels.map((label, i) => (
+        <Node key={label} label={label} x={rowX(i)} y={rowMid - H / 2} active={i === activeIdx} />
+      ))}
+      <Node label="Retry or escalate" x={rowX(2)} y={150} />
+      <text
+        x={jevCx}
+        y={150 + H + 18}
+        textAnchor="middle"
+        className="font-mono"
+        fontSize={12}
+        fill="hsl(var(--muted-foreground))"
+      >
+        Jev picks; code caps retries at two
+      </text>
+      <text
+        x={rowX(4) + W / 2}
+        y={rowMid + H / 2 + 22}
+        textAnchor="middle"
+        className="font-mono"
+        fontSize={12}
+        fill="hsl(var(--muted-foreground))"
+      >
+        reject → redraft
+      </text>
+    </motion.svg>
+  );
+}
+
 export function SystemDiagram({ diagram }: { diagram: DiagramKey }) {
   const reduce = useReducedMotion() ?? false;
   return (
@@ -402,6 +469,8 @@ export function SystemDiagram({ diagram }: { diagram: DiagramKey }) {
         <FootballDetect reduce={reduce} />
       ) : diagram === 'footballtracker' ? (
         <FootballTracker reduce={reduce} />
+      ) : diagram === 'researchassistant' ? (
+        <ResearchAssistant reduce={reduce} />
       ) : (
         <FootballMetrics reduce={reduce} />
       )}
