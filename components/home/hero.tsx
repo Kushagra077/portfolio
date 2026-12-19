@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Download } from 'lucide-react';
+import { ArrowRight, Download, Mail } from 'lucide-react';
 import { site } from '@/lib/data';
 import { SocialLinks } from '@/components/social-links';
 
@@ -70,6 +70,13 @@ export function Hero() {
             <Download className="h-4 w-4" />
             Download Résumé
           </a>
+          <a
+            href={`mailto:${site.email}`}
+            className="inline-flex items-center gap-2 rounded-md border border-border px-5 py-2.5 text-sm font-medium text-foreground transition hover:border-foreground/40 hover:bg-secondary"
+          >
+            <Mail className="h-4 w-4" />
+            Contact
+          </a>
           <Link
             href="/projects"
             className="inline-flex items-center gap-2 rounded-md border border-border px-5 py-2.5 text-sm font-medium text-foreground transition hover:border-foreground/40 hover:bg-secondary"
@@ -79,7 +86,15 @@ export function Hero() {
           </Link>
         </motion.div>
 
-        <motion.div variants={word} className="mt-10">
+        <motion.p
+          variants={word}
+          className="mt-5 flex items-center gap-2 text-sm text-muted-foreground"
+        >
+          <span aria-hidden className="h-2 w-2 rounded-full bg-primary" />
+          {site.availability}
+        </motion.p>
+
+        <motion.div variants={word} className="mt-8">
           <SocialLinks />
         </motion.div>
       </motion.div>

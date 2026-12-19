@@ -24,6 +24,7 @@ export const site = {
   email: 'p.kushagra22@gmail.com',
   location: 'Rajkot, India',
   resumeUrl: '/Kushagra_Pandya_Resume.pdf',
+  availability: 'Open to remote AI engineer roles.',
   bio: 'Computer vision, agentic pipelines and LLM applications, taken from notebook to deployment. I’m an AI engineer at TSS Consultancy, where I train, serve and improve document, face and liveness models.',
   // Medium username (without the @) — drives the live Articles feed.
   mediumHandle: 'p.kushagra22',
