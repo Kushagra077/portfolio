@@ -98,6 +98,10 @@ export interface Project {
   metrics: string[];
   githubUrl: string;
   demoUrl?: string;
+  /** Overrides the default demo link label (see demoLabel). */
+  demoText?: string;
+  /** Short note shown under the demo button on the case-study page. */
+  demoNote?: string;
   /** Optional results table shown above "How it works". */
   results?: ProjectResults;
   steps: ProjectStep[];
@@ -230,6 +234,8 @@ export const projects: Project[] = [
     },
     githubUrl: 'https://github.com/Kushagra077/football-detect-serve',
     demoUrl: 'https://huggingface.co/spaces/Kushagra77/football-detect-serve',
+    demoText: 'Live demo: detector',
+    demoNote: 'Both demos run in one Hugging Face Space.',
     steps: [
       {
         title: 'Data & train',
@@ -327,6 +333,8 @@ export const projects: Project[] = [
     },
     githubUrl: 'https://github.com/Kushagra077/football-team-tracker',
     demoUrl: 'https://huggingface.co/spaces/Kushagra77/football-detect-serve',
+    demoText: 'Live demo: tracker (Track tab)',
+    demoNote: 'Both demos run in one Hugging Face Space.',
     steps: [
       {
         title: 'Detect',
@@ -404,8 +412,9 @@ export const projects: Project[] = [
 ];
 
 /** "Watch demo" for video links, "Live demo" for hosted apps. */
-export function demoLabel(url: string) {
-  return /youtu\.?be/.test(url) ? 'Watch demo' : 'Live demo';
+export function demoLabel(project: Pick<Project, 'demoUrl' | 'demoText'>) {
+  if (project.demoText) return project.demoText;
+  return project.demoUrl && /youtu\.?be/.test(project.demoUrl) ? 'Watch demo' : 'Live demo';
 }
 
 export function getProject(slug: string) {

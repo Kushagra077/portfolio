@@ -78,11 +78,14 @@ export default function CaseStudyPage({ params }: { params: { slug: string } }) 
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-md border border-border px-5 py-2.5 text-sm font-medium text-foreground transition hover:border-foreground/30 hover:text-primary"
               >
-                {demoLabel(project.demoUrl)}
+                {demoLabel(project)}
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             )}
           </div>
+          {project.demoNote && (
+            <p className="mt-3 text-sm text-muted-foreground">{project.demoNote}</p>
+          )}
         </Reveal>
       </section>
 

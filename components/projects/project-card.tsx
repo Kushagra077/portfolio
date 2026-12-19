@@ -66,7 +66,7 @@ export function ProjectCard({ project }: { project: Project }) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-sm font-medium text-foreground transition hover:text-primary"
               >
-                {demoLabel(project.demoUrl)}
+                {demoLabel(project)}
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             )}

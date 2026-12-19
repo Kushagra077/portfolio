@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { Project } from '@/lib/data';
+import { Project, demoLabel } from '@/lib/data';
 
 export function FeaturedProjectCard({ project }: { project: Project }) {
   return (
@@ -25,6 +25,17 @@ export function FeaturedProjectCard({ project }: { project: Project }) {
       </div>
 
       <div className="mt-auto flex flex-wrap items-center gap-5 pt-7">
+        {project.demoUrl && (
+          <a
+            href={project.demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-sm font-medium text-foreground transition hover:text-primary"
+          >
+            {demoLabel(project)}
+            <ArrowUpRight className="h-4 w-4" />
+          </a>
+        )}
         <Link
           href={`/projects/${project.slug}`}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-all hover:gap-2.5"
