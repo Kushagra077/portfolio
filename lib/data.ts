@@ -206,7 +206,7 @@ export const projects: Project[] = [
   {
     slug: 'football-detect-serve',
     index: '03',
-    name: 'football-detect-serve',
+    name: 'Football Detector Serve',
     category: 'CV SERVING PIPELINE',
     tagline: 'YOLO26 football detector, checkpoint to endpoint',
     description:
